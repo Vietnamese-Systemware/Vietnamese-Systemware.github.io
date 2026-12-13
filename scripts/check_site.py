@@ -63,10 +63,10 @@ def main():
                 failures.append(f"{path.relative_to(SITE)}: missing {link}")
             elif url.fragment and target in pages and unquote(url.fragment) not in pages[target].ids:
                 failures.append(f"{path.relative_to(SITE)}: missing anchor {link}")
-    manifest = json.loads((SITE / "downloads/source-manifest.json").read_text())
+    manifest = json.loads((SITE / "vsuart/downloads/source-manifest.json").read_text())
     for item in manifest:
         source = ROOT.parent / item["source"]
-        published = SITE / "downloads" / source.name
+        published = SITE / "vsuart/downloads" / source.name
         assert sha256(source.read_bytes()).hexdigest() == item["sha256"]
         assert published.read_bytes() == source.read_bytes(), f"Download changed: {source.name}"
     index = json.loads((SITE / "search/search_index.json").read_text())

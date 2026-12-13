@@ -69,13 +69,13 @@ def on_files(files, config):
             log.info("source_assets: %s/%s not found, skipped", SOURCE_DIR, name)
             continue
         data = path.read_bytes()
-        files.append(File.generated(config, f"downloads/{name}", abs_src_path=str(path)))
+        files.append(File.generated(config, f"vsuart/downloads/{name}", abs_src_path=str(path)))
         manifest.append({"source": f"{SOURCE_DIR}/{name}", "bytes": len(data), "sha256": sha256(data).hexdigest()})
-    files.append(File.generated(config, "downloads/source-manifest.json",
+    files.append(File.generated(config, "vsuart/downloads/source-manifest.json",
                                 content=json.dumps(manifest, indent=2) + "\n"))
     workbook = source_dir / "VSUART_TestEnv.xlsx"
     with ZipFile(workbook) as archive:
         for member, name in [("xl/media/image1.png", "testenv-architecture.png"),
                              ("xl/media/image2.png", "reset-timing.png")]:
-            files.append(File.generated(config, f"assets/source/{name}", content=archive.read(member)))
+            files.append(File.generated(config, f"vsuart/assets/source/{name}", content=archive.read(member)))
     return files

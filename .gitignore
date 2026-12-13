@@ -4,3 +4,5 @@ __pycache__/
 site/
 __pycache__/
 .venv/
+# Org profile lives in the Vietnamese-Systemware/.github repo
+profile/

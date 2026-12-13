@@ -1,6 +1,6 @@
 {#- Site-wide top bar, shared by landing pages and documentation pages. -#}
 {% set is_landing = page and page.meta and page.meta.template == "landing.html" %}
-{% set root = base_url ~ "/" %}
+{% set root = base_url ~ "/" if base_url != "/" else "/" %}
 <header class="md-header vs-topbar" data-md-component="header">
   <nav class="vs-topbar__inner" aria-label="Site">
     {% if not is_landing %}
@@ -23,7 +23,7 @@
         </summary>
         <div class="vs-menu__panel">
           <a href="{{ root }}vsuart/" {% if on_project %}aria-current="page"{% endif %}><strong>Project page</strong><span>Overview, results, quick start</span></a>
-          <a href="{{ root }}overview/" {% if not is_landing %}aria-current="page"{% endif %}><strong>Documentation</strong><span>Specification, RTL design, verification</span></a>
+          <a href="{{ root }}vsuart/overview/" {% if not is_landing %}aria-current="page"{% endif %}><strong>Documentation</strong><span>Specification, RTL design, verification</span></a>
           <a href="https://github.com/Vietnamese-Systemware/VSUART"><strong>Source code</strong><span>GitHub repository</span></a>
         </div>
       </details>

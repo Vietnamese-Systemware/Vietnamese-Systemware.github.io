@@ -102,7 +102,7 @@ template: landing.html
     </dl>
     <div class="vs-actions">
       <a class="vs-btn vs-btn--primary" href="vsuart/">Project page</a>
-      <a class="vs-btn vs-btn--ghost" href="overview/">Documentation</a>
+      <a class="vs-btn vs-btn--ghost" href="vsuart/overview/">Documentation</a>
       <a class="vs-btn vs-btn--ghost" href="https://github.com/Vietnamese-Systemware/VSUART">Source</a>
     </div>
   </article>

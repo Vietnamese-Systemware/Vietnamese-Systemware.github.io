@@ -11,7 +11,7 @@ template: landing.html
     <h1 id="hero-title" class="vs-display">A UART IP you can read, run, and reuse.</h1>
     <p class="vs-lede">VSUART is a full-duplex, 16550-style UART with an AMBA APB4 slave interface. It is written in SystemVerilog, verified with UVM 1.2, synthesized with Yosys on SkyWater 130 nm, and released under the MIT License.</p>
     <div class="vs-actions">
-      <a class="vs-btn vs-btn--primary" href="../overview/">Read the documentation</a>
+      <a class="vs-btn vs-btn--primary" href="overview/">Read the documentation</a>
       <a class="vs-btn vs-btn--ghost" href="https://github.com/Vietnamese-Systemware/VSUART">Source on GitHub</a>
     </div>
   </div>
@@ -30,7 +30,7 @@ template: landing.html
         <text class="wv-note" x="40" y="166">idle</text><text class="wv-note" x="480" y="166">idle</text>
       </svg>
     </div>
-    <a class="vs-wave__link" href="../specification/features/">Try other formats in the frame explorer →</a>
+    <a class="vs-wave__link" href="specification/features/">Try other formats in the frame explorer →</a>
   </figure>
 </div>
 </section>
@@ -92,10 +92,10 @@ template: landing.html
     <p class="vs-kicker"><span>02</span> Architecture</p>
     <h2 id="arch-title" class="vs-h2">How the blocks connect</h2>
     <p>The APB side writes the CSRs and the TX FIFO and reads the RX FIFO. The CSRs reach the UART engine through clock-domain crossings. The TX and RX engines run on the system clock, and their events return as status flags and interrupts.</p>
-    <p><a class="vs-link" href="../design/architecture/">Read the RTL architecture →</a></p>
+    <p><a class="vs-link" href="design/architecture/">Read the RTL architecture →</a></p>
   </div>
   <figure class="vs-diagram">
-    <img src="../assets/architecture.svg" alt="VSUART functional architecture: APB connects to the CSR block and the asynchronous TX and RX FIFOs; CSRs control the UART engine through CDC; the TX and RX engines run on the system clock." loading="lazy" width="960" height="560">
+    <img src="assets/architecture.svg" alt="VSUART functional architecture: APB connects to the CSR block and the asynchronous TX and RX FIFOs; CSRs control the UART engine through CDC; the TX and RX engines run on the system clock." loading="lazy" width="960" height="560">
   </figure>
 </div>
 </section>
@@ -138,7 +138,7 @@ template: landing.html
     <p class="vs-kicker"><span>04</span> Quick start</p>
     <h2 id="start-title" class="vs-h2">Run it yourself</h2>
     <p>Simulation needs VCS or Xcelium with UVM 1.2. Synthesis needs Yosys, OpenSTA, and the <code>sky130B</code> PDK with <code>PDK_ROOT</code> set.</p>
-    <p><a class="vs-link" href="../verification/environment/">See the UVM environment →</a></p>
+    <p><a class="vs-link" href="verification/environment/">See the UVM environment →</a></p>
   </div>
   <pre class="vs-code" tabindex="0" aria-label="Quick start commands"><code><span class="c"># clone with the VLSI_COMMON submodule</span>
 git clone --recursive --branch v1.0.0 \
@@ -159,12 +159,12 @@ cd ../4_synth_sta && ./synth.sh</code></pre>
   <p class="vs-kicker"><span>05</span> Documentation</p>
   <h2 id="docs-title" class="vs-h2">Where to read next</h2>
   <ul class="vs-docmap">
-    <li><a href="../specification/registers/"><strong>Register map</strong><span>Offsets, fields, reset values, and access policies</span></a></li>
-    <li><a href="../specification/baudrate/"><strong>Clock and baud rate</strong><span>Timing equations and a baud rate calculator</span></a></li>
-    <li><a href="../specification/operation/"><strong>UART operation</strong><span>Configuration, enable sequencing, TX and RX flow</span></a></li>
-    <li><a href="../specification/interrupts/"><strong>Interrupts and errors</strong><span>Trigger selection, status flags, servicing</span></a></li>
-    <li><a href="../design/architecture/"><strong>RTL architecture</strong><span>APB subsystem, engines, FIFOs, CDC</span></a></li>
-    <li><a href="../verification/tests/"><strong>Tests</strong><span>Scenarios from the verification plan</span></a></li>
+    <li><a href="specification/registers/"><strong>Register map</strong><span>Offsets, fields, reset values, and access policies</span></a></li>
+    <li><a href="specification/baudrate/"><strong>Clock and baud rate</strong><span>Timing equations and a baud rate calculator</span></a></li>
+    <li><a href="specification/operation/"><strong>UART operation</strong><span>Configuration, enable sequencing, TX and RX flow</span></a></li>
+    <li><a href="specification/interrupts/"><strong>Interrupts and errors</strong><span>Trigger selection, status flags, servicing</span></a></li>
+    <li><a href="design/architecture/"><strong>RTL architecture</strong><span>APB subsystem, engines, FIFOs, CDC</span></a></li>
+    <li><a href="verification/tests/"><strong>Tests</strong><span>Scenarios from the verification plan</span></a></li>
   </ul>
 </div>
 </section>

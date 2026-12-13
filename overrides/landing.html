@@ -5,6 +5,14 @@
   {{ super() }}
   <meta name="theme-color" content="#921e30">
 {% endblock %}
+{#- Home page: "VS Team · slogan" instead of Material's "VS Team - VS Team". -#}
+{% block htmltitle %}
+  {% if page.is_homepage %}
+    <title>{{ config.site_name }} · Chip design, open source in the open world</title>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
 {% block site_nav %}{% endblock %}
 {% block container %}
   <div class="vs-landing">
@@ -20,7 +28,7 @@
       </div>
       <nav class="vs-footer__links" aria-label="Footer">
         <a href="{{ 'vsuart/' | url }}">VSUART</a>
-        <a href="{{ 'overview/' | url }}">Documentation</a>
+        <a href="{{ 'vsuart/overview/' | url }}">Documentation</a>
         <a href="{{ github_org }}">GitHub</a>
       </nav>
       <p class="vs-footer__note">Open-source hardware IP from Vietnam. Each project carries its own license; VSUART is MIT.</p>

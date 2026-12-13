@@ -37,6 +37,19 @@ theme:
 plugins:
   - search:
       lang: en
+  - redirects:
+      redirect_maps:
+        # Docs moved under /vsuart/ when the site became the team site.
+        overview.md: vsuart/overview.md
+        specification/features.md: vsuart/specification/features.md
+        specification/interfaces.md: vsuart/specification/interfaces.md
+        specification/registers.md: vsuart/specification/registers.md
+        specification/baudrate.md: vsuart/specification/baudrate.md
+        specification/operation.md: vsuart/specification/operation.md
+        specification/interrupts.md: vsuart/specification/interrupts.md
+        design/architecture.md: vsuart/design/architecture.md
+        verification/environment.md: vsuart/verification/environment.md
+        verification/tests.md: vsuart/verification/tests.md
 hooks:
   - hooks/source_assets.py
 watch:
@@ -73,16 +86,16 @@ not_in_nav: |
   /index.md
   /vsuart/index.md
 nav:
-  - Overview: overview.md
+  - Overview: vsuart/overview.md
   - Specification:
-      - Features & frames: specification/features.md
-      - Interfaces: specification/interfaces.md
-      - Register map: specification/registers.md
-      - Clock & baud rate: specification/baudrate.md
-      - UART operation: specification/operation.md
-      - Interrupts & errors: specification/interrupts.md
+      - Features & frames: vsuart/specification/features.md
+      - Interfaces: vsuart/specification/interfaces.md
+      - Register map: vsuart/specification/registers.md
+      - Clock & baud rate: vsuart/specification/baudrate.md
+      - UART operation: vsuart/specification/operation.md
+      - Interrupts & errors: vsuart/specification/interrupts.md
   - RTL design:
-      - Architecture: design/architecture.md
+      - Architecture: vsuart/design/architecture.md
   - Verification:
-      - UVM environment: verification/environment.md
-      - Tests: verification/tests.md
+      - UVM environment: vsuart/verification/environment.md
+      - Tests: vsuart/verification/tests.md

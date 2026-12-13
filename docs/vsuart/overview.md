@@ -4,7 +4,7 @@ title: Documentation overview
 
 # VSUART documentation
 
-Reference documentation for VSUART, a UART IP with an APB4 slave interface written in SystemVerilog. For a short introduction, results, and a quick start, see the [project page](vsuart/index.md).
+Reference documentation for VSUART, a UART IP with an APB4 slave interface written in SystemVerilog. For a short introduction, results, and a quick start, see the [project page](index.md).
 
 ## Sections
 
