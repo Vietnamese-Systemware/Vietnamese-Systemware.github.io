@@ -1,23 +1,27 @@
-"""Expose original 99_Doc files and workbook content without changing sources."""
+"""Expose original 9_docs files and workbook content without changing sources."""
 from datetime import datetime, timedelta
 from hashlib import sha256
 from html import escape
 from pathlib import Path
 from zipfile import ZipFile
 import json
+import logging
 import posixpath
 import xml.etree.ElementTree as ET
 from mkdocs.structure.files import File
 
+log = logging.getLogger("mkdocs.hooks.source_assets")
+SOURCE_DIR = "9_docs"
+
 NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-SOURCE_NAMES = ("VSUART_FunctionalSpec.pdf", "VSUART_DesignSpec.pdf", "VSUART_TestEnv.xlsx", "VSUART_Testplan.xlsx")
+SOURCE_NAMES = ("VSUART_FunctionalSpec.pdf", "VSUART_TestEnv.xlsx", "VSUART_Testplan.xlsx")
 
 
 def workbook_markdown(path):
     """Read OOXML values; never execute workbook content."""
     sections = ["# TestEnv workbook reader\n",
-        "Generated directly from `99_Doc/VSUART_TestEnv.xlsx` on every build. "
+        "Generated directly from `9_docs/VSUART_TestEnv.xlsx` on every build. "
         "Worksheet names, cell addresses, and content are preserved. For layout, merged cells, "
         "and Excel formatting, open the [original workbook](../downloads/VSUART_TestEnv.xlsx). "
         "Sheets containing only headings are retained without inferred details.\n"]
@@ -57,13 +61,16 @@ def workbook_markdown(path):
 
 
 def on_files(files, config):
-    source_dir = Path(config.config_file_path).resolve().parent.parent / "99_Doc"
+    source_dir = Path(config.config_file_path).resolve().parent.parent / SOURCE_DIR
     manifest = []
     for name in SOURCE_NAMES:
         path = source_dir / name
+        if not path.is_file():
+            log.info("source_assets: %s/%s not found, skipped", SOURCE_DIR, name)
+            continue
         data = path.read_bytes()
         files.append(File.generated(config, f"downloads/{name}", abs_src_path=str(path)))
-        manifest.append({"source": f"99_Doc/{name}", "bytes": len(data), "sha256": sha256(data).hexdigest()})
+        manifest.append({"source": f"{SOURCE_DIR}/{name}", "bytes": len(data), "sha256": sha256(data).hexdigest()})
     files.append(File.generated(config, "downloads/source-manifest.json",
                                 content=json.dumps(manifest, indent=2) + "\n"))
     workbook = source_dir / "VSUART_TestEnv.xlsx"

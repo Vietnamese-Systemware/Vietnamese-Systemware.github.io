@@ -27,9 +27,9 @@ VSUART exposes TX, RX, and error interrupts. `CR` selects trigger conditions, `I
 | --- | --- | --- | --- |
 | `FRERR` | 3 | A received stop bit is low | Read STA |
 | `PRERR` | 4 | Received parity does not match configuration | Read STA |
-| `RBOSTA` | 6 | RX buffer overflow | Read STA; RTL clear-mask discrepancy remains |
+| `RBOSTA` | 6 | RX buffer overflow | Read STA |
 
-Section 4.3 identifies framing and parity errors as sources of `ERRIFS`. The source does not clearly establish that every overflow generates an error interrupt.
+Table 4-1 lists `FRERR` and `PRERR` as the sources of `ERRIFS`. An RX overflow sets `RBOSTA` but is not listed as an error-interrupt source.
 
 ## Service an interrupt
 
@@ -41,11 +41,19 @@ Section 4.3 identifies framing and parity errors as sources of `ERRIFS`. The sou
 
 | Source | IE enable | IFS flag | Clear mask |
 | --- | --- | --- | --- |
-| TX | `TXTE[0]` | `TXIFS[0]` | `0x00000001` |
-| RX | `RXTE[8]` | `RXIFS[8]` | `0x00000100` |
+| TX | `TXIE[0]` | `TXIFS[0]` | `0x00000001` |
+| RX | `RXIE[8]` | `RXIFS[8]` | `0x00000100` |
 | Error | `ERRIE[16]` | `ERRIFS[16]` | `0x00010000` |
 
 !!! warning "Simultaneous set and clear"
     The specification gives APB clear priority over internal status or interrupt events. Verify simultaneous set/clear behavior explicitly. An unconditional read-modify-write on W1C flags can clear other pending sources unintentionally.
 
-Sources: [FunctionalSpec §§3.3–3.4, PDF pp. 11–12](../downloads/VSUART_FunctionalSpec.pdf#page=11), [§§3.7–3.8, PDF p. 15](../downloads/VSUART_FunctionalSpec.pdf#page=15), and [§4.3, PDF pp. 17–18](../downloads/VSUART_FunctionalSpec.pdf#page=17).
+<div class="doc-refs" markdown>
+<p class="doc-refs__title">References</p>
+
+- [Functional spec · UART control register](../downloads/VSUART_FunctionalSpec.pdf#page=9) <span class="doc-refs__tag">pp. 9–10</span>
+- [Functional spec · Interrupt enable and flag registers](../downloads/VSUART_FunctionalSpec.pdf#page=12) <span class="doc-refs__tag">pp. 12–13</span>
+- [Functional spec · Error detection and interrupt control](../downloads/VSUART_FunctionalSpec.pdf#page=15) <span class="doc-refs__tag">p. 15</span>
+- [`0_rtl/vsuart_ifs.v`](https://github.com/Vietnamese-Systemware/VSUART/blob/v1.0.0/0_rtl/vsuart_ifs.v) <span class="doc-refs__tag">source</span>
+
+</div>

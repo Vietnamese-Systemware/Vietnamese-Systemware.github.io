@@ -1,21 +1,21 @@
 # Features & frame formats
 
-VSUART is a configurable serial transmitter and receiver controlled through an APB4 slave interface. The design separates the APB clock domain from the UART core; a prescaler derives `u_clk` from `sys_clk`.
+VSUART is a configurable serial transmitter and receiver controlled through an APB4 slave interface. The design separates the APB clock domain (`PCLK`) from the UART core, which runs on `sys_clk`.
 
 ## At a glance
 
 | Capability | Project specification |
 | --- | --- |
-| Host interface | APB4 slave with continuous read/write transactions |
+| Host interface | APB4 slave up to 100 MHz with byte strobes, consecutive FIFO transfers at `0xFFFF`, and `PSLVERR` on illegal accesses |
 | Data width | 8 or 9 bits |
-| Parity | None, odd, or even for 8-bit data; none for 9-bit data |
+| Parity | None, odd, or even for 8-bit data; none for 9-bit data. Generated in hardware on TX and checked on RX |
 | Stop bits | 1 or 2 |
-| Buffering | TX/RX FIFOs up to 128 entries |
-| Timing | Programmable prescaler and baud divisor; 4× or 16× oversampling |
-| Interrupts | TX, RX, and error outputs; TX/RX triggers selected by `CR` |
+| Buffering | Asynchronous TX/RX FIFOs up to 128 entries with empty, full, data-available, and RX overflow status |
+| Timing | 16-bit baud divisor on `sys_clk` (40–140 MHz); 4× or 16× oversampling |
+| Interrupts | Three active-high lines (TX, RX, error) with individual enables, W1C flags, and TX/RX trigger modes selected by `CR` |
 | RX checks | Framing and parity error detection |
 
-Although the overview references 16550 functionality, VSUART defines its own [register map](registers.md). Software compatibility with a standard 16550 register layout should not be assumed.
+Although the overview references the 16550 industry standard, VSUART defines its own [register map](registers.md). Software compatibility with a standard 16550 register layout should not be assumed.
 
 ## Choose a frame format
 
@@ -51,7 +51,7 @@ Select a frame format and enter a hexadecimal payload to inspect the transmitted
 
 ## Enable and reset behavior
 
-- `UEN[2]` enables the UART core and prescaler.
+- `UEN[2]` enables the UART core (TX and RX).
 - `UEN[0]` enables TX when `UEN[2]=1`.
 - `UEN[1]` enables RX when `UEN[2]=1`.
 - Disabling TX aborts transmission and resets its buffer.
@@ -59,7 +59,13 @@ Select a frame format and enter a hexadecimal payload to inspect the transmitted
 
 Enable TX before writing payloads to its FIFO. Data written while TX is disabled should not be expected to survive until a later enable. Follow the [operation sequence](operation.md).
 
-!!! note "Line break support"
-    FunctionalSpec §1.1 lists break generation and detection, but does not define a detailed control register or usage sequence. A software API for break is therefore still an open documentation item.
+<div class="doc-refs" markdown>
+<p class="doc-refs__title">References</p>
 
-Sources: [FunctionalSpec §1.1, PDF p. 4](../downloads/VSUART_FunctionalSpec.pdf#page=4), [§3.2, PDF pp. 9–10](../downloads/VSUART_FunctionalSpec.pdf#page=9), and [§4.1, PDF p. 16](../downloads/VSUART_FunctionalSpec.pdf#page=16).
+- [Functional spec · Functional overview](../downloads/VSUART_FunctionalSpec.pdf#page=4) <span class="doc-refs__tag">p. 4</span>
+- [Functional spec · UART mode register](../downloads/VSUART_FunctionalSpec.pdf#page=9) <span class="doc-refs__tag">p. 9</span>
+- [Functional spec · Enabling UART](../downloads/VSUART_FunctionalSpec.pdf#page=14) <span class="doc-refs__tag">p. 14</span>
+- [README · RTL features](https://github.com/Vietnamese-Systemware/VSUART/blob/v1.0.0/README.md) <span class="doc-refs__tag">v1.0.0</span>
+- [`0_rtl/vsuart_tx_p2s_shifter.v`](https://github.com/Vietnamese-Systemware/VSUART/blob/v1.0.0/0_rtl/vsuart_tx_p2s_shifter.v) <span class="doc-refs__tag">source</span>
+
+</div>

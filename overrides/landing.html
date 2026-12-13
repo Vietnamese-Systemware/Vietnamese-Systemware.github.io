@@ -1,0 +1,29 @@
+{#- Full-width layout for the team home page and project landing pages. -#}
+{% extends "base.html" %}
+{% set github_org = "https://github.com/Vietnamese-Systemware" %}
+{% block extrahead %}
+  {{ super() }}
+  <meta name="theme-color" content="#921e30">
+{% endblock %}
+{% block site_nav %}{% endblock %}
+{% block container %}
+  <div class="vs-landing">
+    {{ page.content }}
+  </div>
+{% endblock %}
+{% block footer %}
+  <footer class="vs-footer">
+    <div class="vs-wrap vs-footer__inner">
+      <div class="vs-footer__brand">
+        <img src="{{ 'assets/vs-mark-wide.png' | url }}" alt="VS logo" width="45" height="24">
+        <span>VS Team · Vietnamese Systemware</span>
+      </div>
+      <nav class="vs-footer__links" aria-label="Footer">
+        <a href="{{ 'vsuart/' | url }}">VSUART</a>
+        <a href="{{ 'overview/' | url }}">Documentation</a>
+        <a href="{{ github_org }}">GitHub</a>
+      </nav>
+      <p class="vs-footer__note">Open-source hardware IP from Vietnam. Each project carries its own license; VSUART is MIT.</p>
+    </div>
+  </footer>
+{% endblock %}

@@ -6,12 +6,14 @@ Signal names follow FunctionalSpec. The RTL column gives the corresponding port 
 
 | Specification | RTL port | Direction | Description |
 | --- | --- | --- | --- |
-| `sys_clk` | `sys_clk` | Input | System clock, 40–200 MHz |
+| `sys_clk` | `sys_clk` | Input | System clock, 40–140 MHz |
 | `rst_n` | `rst_n` | Input | Asynchronous, active-low system and CSR reset |
-| `PCLK` | `pclk` | Input | Rising-edge APB clock, at most 72 MHz |
+| `PCLK` | `pclk` | Input | Rising-edge APB clock, at most 100 MHz |
 | `PRESETn` | `preset_n` | Input | Active-low reset for the APB side |
 
-FunctionalSpec §5 requires **`Fsys > Fpclk > Fu`**. The internal prescaler generates `u_clk`; see the [baud rate calculator](baudrate.md) for formulas and clock checks.
+The 40–140 MHz range is the range verified in release v1.0.0 (the regression runs at up to 140 MHz); FunctionalSpec Table 2-1 lists 40–200 MHz.
+
+The functional spec (Cautions) requires **`Fsys > Fpclk`**. The baud rate generators run directly from `sys_clk`; see the [baud rate calculator](baudrate.md) for formulas and clock checks.
 
 The current testbench connects both DUT resets to `clk_rst_vif.rst_n`. This is testbench wiring; an integration must determine its own reset connections.
 
@@ -31,7 +33,7 @@ The current testbench connects both DUT resets to `clk_rst_vif.rst_n`. This is t
 
 ### CSR and FIFO accesses
 
-Seven 32-bit CSRs occupy offsets `0x0000` through `0x0018`.
+The register bank occupies offsets `0x0000` through `0x0018`; `0x000C` (PRS) is reserved.
 
 - **TX write:** `PADDR=0xFFFF`, payload in `PWDATA[8:0]`, `PSTRB=0011`.
 - **RX read:** `PADDR=0xFFFF`, receive payload from `PRDATA[8:0]`.
@@ -44,9 +46,8 @@ Seven 32-bit CSRs occupy offsets `0x0000` through `0x0018`.
 
 | Access | Specified response |
 | --- | --- |
-| Write `BSEL`, `PDSEL`, `SPSEL`, or `BRG` while the core is active and either TX or RX remains enabled | Ignore the write and assert `PSLVERR` |
-| Write `PRS` while `UEN[2]=1` | Ignore the write and assert `PSLVERR` |
-| Read an empty RX FIFO | Report a transfer error |
+| Write `BSEL`, `PDSEL`, `SPSEL`, or `BRG` while the TX and RX cores are enabled | Ignore the write and assert `PSLVERR` |
+| Read an empty RX FIFO | Assert `PSLVERR` |
 
 The specification also requires TX and RX to be idle when changing `CR` or `IE`. Invalid software accesses are not necessarily blocked in hardware.
 
@@ -60,4 +61,13 @@ The specification also requires TX and RX to be idle when changing `CR` or `IE`.
 | `o_rxifs` | Output | RX interrupt |
 | `o_errifs` | Output | Error interrupt |
 
-Sources: [FunctionalSpec §2, PDF pp. 7–8](../downloads/VSUART_FunctionalSpec.pdf#page=7), [§4.4, PDF pp. 18–20](../downloads/VSUART_FunctionalSpec.pdf#page=18), [§5, PDF p. 21](../downloads/VSUART_FunctionalSpec.pdf#page=21), and `0_rtl/vsuart.v`.
+<div class="doc-refs" markdown>
+<p class="doc-refs__title">References</p>
+
+- [Functional spec · Interfaces description](../downloads/VSUART_FunctionalSpec.pdf#page=7) <span class="doc-refs__tag">pp. 7–8</span>
+- [Functional spec · Operation flow](../downloads/VSUART_FunctionalSpec.pdf#page=16) <span class="doc-refs__tag">pp. 16–18</span>
+- [Functional spec · Cautions](../downloads/VSUART_FunctionalSpec.pdf#page=19) <span class="doc-refs__tag">p. 19</span>
+- [README · APB slave interface](https://github.com/Vietnamese-Systemware/VSUART/blob/v1.0.0/README.md) <span class="doc-refs__tag">v1.0.0</span>
+- [`0_rtl/vsuart.v`](https://github.com/Vietnamese-Systemware/VSUART/blob/v1.0.0/0_rtl/vsuart.v) <span class="doc-refs__tag">source</span>
+
+</div>

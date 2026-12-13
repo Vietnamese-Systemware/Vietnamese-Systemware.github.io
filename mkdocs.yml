@@ -1,7 +1,8 @@
-site_name: VSUART
-site_description: Technical documentation for the VSUART IP, APB4 interface, RTL architecture, and UVM verification environment.
+site_name: VS Team
+site_url: https://vietnamese-systemware.github.io/
+site_description: VS Team builds open-source hardware IP. Home of the VSUART UART IP and its technical documentation.
 site_author: VS Team
-copyright: VSUART · Vietnamese Systemware UART IP
+copyright: VS Team · Vietnamese Systemware
 docs_dir: docs
 site_dir: site
 strict: true
@@ -10,8 +11,8 @@ theme:
   language: en
   custom_dir: overrides
   font: false
-  logo: assets/logo.svg
-  favicon: assets/logo.svg
+  logo: assets/vs-mark.png
+  favicon: assets/vs-mark.png
   palette:
     - scheme: default
       primary: custom
@@ -27,7 +28,6 @@ theme:
         name: Switch to light mode
   features:
     - navigation.sections
-    - toc.integrate
     - navigation.tracking
     - navigation.top
     - navigation.footer
@@ -40,7 +40,7 @@ plugins:
 hooks:
   - hooks/source_assets.py
 watch:
-  - ../99_Doc
+  - ../9_docs
 markdown_extensions:
   - admonition
   - attr_list
@@ -56,6 +56,7 @@ markdown_extensions:
       alternate_style: true
 extra_css:
   - stylesheets/extra.css?v=sidebar-font-balanced-1
+  - stylesheets/landing.css?v=1
 extra_javascript:
   - javascripts/baudrate.js
   - javascripts/frame-explorer.js
@@ -68,8 +69,11 @@ validation:
     not_found: warn
     anchors: warn
     unrecognized_links: warn
+not_in_nav: |
+  /index.md
+  /vsuart/index.md
 nav:
-  - Overview: index.md
+  - Overview: overview.md
   - Specification:
       - Features & frames: specification/features.md
       - Interfaces: specification/interfaces.md

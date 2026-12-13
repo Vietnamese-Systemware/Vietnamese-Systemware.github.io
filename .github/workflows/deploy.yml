@@ -1,0 +1,64 @@
+# Build the VS Team website with MkDocs and publish it to GitHub Pages.
+# Repository settings: Settings -> Pages -> Source: GitHub Actions.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # VSUART release whose 9_docs (spec PDF, TestEnv, Testplan) the site publishes.
+  VSUART_REF: v1.0.0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # hooks/source_assets.py and `watch:` expect 9_docs next to the site folder,
+      # so VSUART goes to the workspace root and the site into web/.
+      - name: Check out VSUART documents
+        uses: actions/checkout@v4
+        with:
+          repository: Vietnamese-Systemware/VSUART
+          ref: ${{ env.VSUART_REF }}
+          sparse-checkout: 9_docs
+      - name: Check out site
+        uses: actions/checkout@v4
+        with:
+          path: web
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: web/requirements.txt
+      - name: Install MkDocs
+        run: pip install -r web/requirements.txt
+      - name: Check baud rate calculator
+        run: node web/scripts/check_baudrate.cjs
+      - name: Build
+        working-directory: web
+        run: mkdocs build --strict
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,10 +1,10 @@
 # RTL architecture
 
-VSUART separates bus access, serial transmission, and serial reception. A prescaler produces `u_clk`; asynchronous FIFOs and CDC logic move data, configuration, and status between clock domains.
+VSUART separates bus access, serial transmission, and serial reception. The UART core runs on `sys_clk`; asynchronous FIFOs and CDC logic move data, configuration, and status between the APB (`pclk`) and `sys_clk` domains.
 
 <div class="diagram" markdown>
 
-![VSUART architecture: APB, CSR, asynchronous FIFOs, TX/RX, and prescaler](../assets/architecture.svg)
+![VSUART architecture: APB, CSR, asynchronous FIFOs, and TX/RX engines on sys_clk](../assets/architecture.svg)
 
 </div>
 
@@ -15,9 +15,8 @@ This is a functional summary of the source structure. See the [original block di
 | Module | Responsibility |
 | --- | --- |
 | `vsuart_apb_slv` | Route APB accesses to the CSR bank or FIFO data port; generate responses |
-| `vsuart_reg` | Implement MODE, CR, STA, PRS, BRG, IE, IFS, and write guards |
+| `vsuart_reg` | Implement MODE, CR, STA, BRG, IE, IFS, and write guards; the PRS offset is reserved |
 | `vsuart_ifs` | Generate interrupt outputs from flags and enables |
-| `vsuart_prs` | Divide `sys_clk` into `u_clk` using PRS |
 | `vsuart_sync_a2u` | Transfer configuration/control from APB to UART |
 | `vsuart_sync_u2a` | Transfer status/events from UART to APB |
 
@@ -49,14 +48,14 @@ i_rx → start detector → sampled serial-to-parallel shifter → RX FIFO → A
 
 ## Clock-domain crossings
 
-DesignSpec §1.2 records two changes to reused common modules:
+Two CDC details are visible in the RTL:
 
-- Handshake-based CDC for transfers from a faster clock domain to a slower domain.
-- Additional character-count information in the asynchronous FIFO.
+- `cdc_unit_hs` is a handshake-based CDC unit (write-side `o_w_ready`), used alongside the flip-flop synchronizer `cdc_unit`.
+- `vsuart_rx_fifo` derives the stored character count from the synchronized write pointer and the read pointer to detect the 3/4-full RX trigger level. The common `asc_fifo` itself only exposes full and empty flags.
 
 Shared RTL is under `0_rtl/common/`, including `cdc_unit`, `cdc_unit_hs`, `edge_det`, `bit_cnt`, register primitives, and `asc_fifo/`.
 
-FunctionalSpec requires **`Fsys > Fpclk > Fu`**. The presence of CDC modules describes structure; timing closure and CDC sign-off require separate evidence.
+FunctionalSpec requires **`Fsys > Fpclk`**. The presence of CDC modules describes structure; timing closure and CDC sign-off require separate evidence.
 
 ## Top-level parameters
 
@@ -70,7 +69,14 @@ FunctionalSpec requires **`Fsys > Fpclk > Fu`**. The presence of CDC modules des
 
 `vsuart_define.v` also contains a `FIFO_DEPTH=32` macro. The testbench instantiates the top without parameter overrides, so the top default applies to that instance. Check the elaborated parameters when integrating the IP.
 
-!!! info "Design document maturity"
-    DesignSpec revision 0.01 contains an older hierarchy, repeated entries, and incomplete detailed sections. The module names above were checked against the RTL. Implementation descriptions supplement the PDF rather than quoting missing sections.
+<div class="doc-refs" markdown>
+<p class="doc-refs__title">References</p>
 
-Sources: [DesignSpec §1, PDF pp. 4–5](../downloads/VSUART_DesignSpec.pdf#page=4), [FunctionalSpec §1.2, PDF pp. 5–6](../downloads/VSUART_FunctionalSpec.pdf#page=5), `0_rtl/vsuart.v`, `vsuart_tx.v`, `vsuart_rx.v`, and `vsuart_define.v`.
+- [Functional spec · Architecture overview](../downloads/VSUART_FunctionalSpec.pdf#page=5) <span class="doc-refs__tag">pp. 5–6</span>
+- [README · RTL features](https://github.com/Vietnamese-Systemware/VSUART/blob/v1.0.0/README.md) <span class="doc-refs__tag">v1.0.0</span>
+- [`0_rtl/vsuart.v`](https://github.com/Vietnamese-Systemware/VSUART/blob/v1.0.0/0_rtl/vsuart.v) <span class="doc-refs__tag">source</span>
+- [`0_rtl/vsuart_tx.v`](https://github.com/Vietnamese-Systemware/VSUART/blob/v1.0.0/0_rtl/vsuart_tx.v) <span class="doc-refs__tag">source</span>
+- [`0_rtl/vsuart_rx.v`](https://github.com/Vietnamese-Systemware/VSUART/blob/v1.0.0/0_rtl/vsuart_rx.v) <span class="doc-refs__tag">source</span>
+- [`0_rtl/vsuart_define.v`](https://github.com/Vietnamese-Systemware/VSUART/blob/v1.0.0/0_rtl/vsuart_define.v) <span class="doc-refs__tag">source</span>
+
+</div>
